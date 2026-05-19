@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembelajaran Interaktif: Teorema Pythagoras</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        /* Smooth transitions */
+        .page-transition {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+            display: none;
+        }
+        .page-transition.active {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        /* Custom Scrollbar for Nav */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Custom Animations */
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .animate-pulse-soft { animation: pulse-soft 2s infinite; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+
+        /* Gradient Text */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #1e3a8a, #3b82f6);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <div id="login-page" class="fixed inset-0 bg-slate-100 z-40 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-8 border border-slate-200">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800">Selamat Datang!</h1>
+                <p class="text-slate-500 mt-2 text-sm">Aplikasi Pembelajaran Interaktif Teorema Pythagoras</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="input-nama" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="Masukkan nama kamu...">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Kelas</label>
+                        <select id="input-kelas" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <option value="">Pilih...</option>
+                            <option value="VIII A">VIII A</option>
+                            <option value="VIII B">VIII B</option>
+                            <option value="VIII C">VIII C</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Asal Sekolah</label>
+                        <input type="text" id="input-sekolah" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="SMP N...">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl mt-6 transition shadow-md hover:shadow-lg active:scale-95 flex justify-center items-center gap-2">
+                    Mulai Belajar
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden flex-col min-h-screen">
+        
+        <!-- Header & Navigasi -->
+        <header class="bg-blue-900 text-white sticky top-0 z-30 shadow-md">
+            <!-- Top Bar -->
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center border-b border-blue-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-blue-700 rounded-lg flex items-center justify-center font-bold text-lg">P</div>
+                    <div>
+                        <h1 class="font-bold text-sm md:text-base leading-tight">Pythagoras App</h1>
+                        <p id="display-user" class="text-xs text-blue-300 hidden md:block">Halo, Siswa</p>
+                    </div>
+                </div>
+                
+                <!-- Kontrol Header (Audio & Fullscreen) -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-audio" class="p-2 rounded-full hover:bg-blue-800 transition text-blue-200 hover:text-white focus:outline-none" title="Toggle Audio">
+                        <!-- Icon Audio Off (Default) -->
+                        <svg id="icon-audio-off" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" clip-rule="evenodd"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+                        <!-- Icon Audio On -->
+                        <svg id="icon-audio-on" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    </button>
+                    <button id="btn-fullscreen" class="p-2 rounded-full hover:bg-blue-800 transition text-blue-200 hover:text-white focus:outline-none" title="Layar Penuh">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasi Utama -->
+            <nav class="container mx-auto px-2">
+                <ul class="flex overflow-x-auto hide-scrollbar text-sm md:text-base font-medium py-1">
+                    <li class="flex-shrink-0"><button class="nav-btn px-4 py-3 border-b-2 border-transparent hover:text-blue-200 transition" data-target="beranda">Beranda</button></li>
+                    <li class="flex-shrink-0"><button class="nav-btn px-4 py-3 border-b-2 border-transparent hover:text-blue-200 transition" data-target="materi">Materi</button></li>
+                    <li class="flex-shrink-0"><button class="nav-btn px-4 py-3 border-b-2 border-transparent hover:text-blue-200 transition" data-target="latihan">Latihan</button></li>
+                    <li class="flex-shrink-0"><button class="nav-btn px-4 py-3 border-b-2 border-transparent hover:text-blue-200 transition" data-target="refleksi">Refleksi</button></li>
+                    <li class="flex-shrink-0"><button class="nav-btn px-4 py-3 border-b-2 border-transparent hover:text-blue-200 transition" data-target="pengembang">Pengembang</button></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Area Konten Utama -->
+        <main class="flex-grow container mx-auto px-4 pt-4 pb-8 md:pt-5 md:pb-8 max-w-4xl relative">
+            
+            <section id="beranda" class="page-transition active flex flex-col items-center text-center">
+                <div class="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-slate-100 w-full animate-pulse-soft max-w-2xl">
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-blue-900 mb-4">Teorema Pythagoras</h2>
+                    <p class="text-slate-600 mb-6 text-lg">Mari belajar konsep rahasia segitiga siku-siku yang ditemukan ribuan tahun lalu!</p>
+                    
+                    <!-- Ilustrasi Sederhana SVG -->
+                    <div class="w-full max-w-xs mx-auto mb-6">
+                        <svg viewBox="0 0 200 200" class="w-full h-auto drop-shadow-lg">
+                            <!-- Grid background -->
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                            </pattern>
+                            <rect width="200" height="200" fill="url(#grid)" />
+                            
+                            <!-- Segitiga -->
+                            <polygon points="40,160 160,160 40,40" fill="#3b82f6" fill-opacity="0.2" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+                            
+                            <!-- Siku-siku mark -->
+                            <polyline points="40,140 60,140 60,160" fill="none" stroke="#ef4444" stroke-width="2"/>
+                            
+                            <!-- Labels -->
+                            <text x="100" y="180" font-family="Arial" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">Alas (a)</text>
+                            <text x="20" y="100" font-family="Arial" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle" transform="rotate(-90 20 100)">Tinggi (b)</text>
+                            <text x="110" y="90" font-family="Arial" font-size="16" font-weight="bold" fill="#2563eb" text-anchor="middle" transform="rotate(45 110 90)">Sisi Miring (c)</text>
+                        </svg>
+                    </div>
+
+                    <div class="bg-blue-50 text-blue-800 p-4 rounded-xl text-left border-l-4 border-blue-500 mb-6">
+                        <h3 class="font-bold mb-2 text-sm uppercase tracking-wider text-blue-600">🎯 Tujuan Pembelajaran</h3>
+                        <p class="text-sm md:text-base">Peserta didik mampu memahami konsep pembuktian Teorema Pythagoras dan menerapkannya untuk menyelesaikan masalah panjang sisi pada segitiga siku-siku.</p>
+                    </div>
+
+                    <button onclick="navigate('materi')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition shadow-lg hover:shadow-blue-500/30 active:scale-95 text-lg flex items-center gap-2 mx-auto">
+                        Mulai Belajar Sekarang
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </section>
+
+            <section id="materi" class="page-transition">
+                <div class="space-y-4">
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h2 class="text-2xl font-bold text-blue-900 mb-3 border-b pb-2">Konsep Dasar</h2>
+                        <p class="text-slate-700 mb-3 leading-relaxed">
+                            Teorema Pythagoras adalah aturan matematika yang menjelaskan hubungan antara ketiga sisi pada 
+                            <span class="interactive-word cursor-pointer font-semibold text-blue-600 border-b border-blue-300 hover:bg-blue-50" data-info="Segitiga yang salah satu sudutnya tepat 90 derajat.">segitiga siku-siku</span>.
+                        </p>
+                        
+                        <div class="bg-slate-50 p-4 md:p-6 rounded-xl text-center border border-slate-200 my-4 shadow-inner">
+                            <p class="text-base text-slate-800 mb-1">Bunyi Teorema:</p>
+                            <p class="text-lg md:text-xl font-bold text-gradient italic mb-3">
+                                "Kuadrat sisi miring sama dengan jumlah kuadrat sisi penyikunya."
+                            </p>
+                            <div class="inline-block bg-white px-5 py-2 rounded-lg shadow font-mono text-xl md:text-2xl font-bold text-blue-700">
+                                c² = a² + b²
+                            </div>
+                            <p class="text-xs md:text-sm text-slate-500 mt-2">Dimana <strong>c</strong> adalah sisi miring, <strong>a</strong> dan <strong>b</strong> adalah sisi penyiku (alas dan tinggi).</p>
+                        </div>
+
+                        <h3 class="text-base md:text-lg font-bold text-slate-800 mt-4 mb-2">Istilah Penting <span class="text-sm font-normal text-slate-500">(Klik untuk melihat arti)</span></h3>
+                        <div class="flex flex-wrap gap-2 md:gap-3">
+                            <button class="interactive-word bg-white border border-blue-200 text-blue-700 px-3 py-1.5 md:px-4 md:py-2 rounded-full hover:bg-blue-50 transition shadow-sm text-sm md:text-base" data-info="Sisi terpanjang pada segitiga siku-siku, letaknya selalu di depan sudut siku-siku (90 derajat).">Hipotenusa</button>
+                            <button class="interactive-word bg-white border border-blue-200 text-blue-700 px-3 py-1.5 md:px-4 md:py-2 rounded-full hover:bg-blue-50 transition shadow-sm text-sm md:text-base" data-info="Dua sisi yang membentuk sudut siku-siku pada segitiga.">Sisi Penyiku</button>
+                            <button class="interactive-word bg-white border border-blue-200 text-blue-700 px-3 py-1.5 md:px-4 md:py-2 rounded-full hover:bg-blue-50 transition shadow-sm text-sm md:text-base" data-info="Tiga bilangan bulat positif yang memenuhi rumus Pythagoras (contoh: 3, 4, 5).">Tripel Pythagoras</button>
+                        </div>
+                        
+                        <!-- Tooltip Area -->
+                        <div id="materi-tooltip" class="mt-3 p-3 md:p-4 bg-blue-100 text-blue-800 rounded-lg hidden text-sm md:text-base border border-blue-200 shadow-inner">
+                            <!-- Content injected via JS -->
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <h2 class="text-2xl font-bold text-blue-900 mb-4 border-b pb-2">Contoh Penerapan</h2>
+                        <div class="md:flex gap-6 items-center">
+                            <div class="md:w-1/3 mb-6 md:mb-0">
+                                <svg viewBox="0 0 150 150" class="w-full max-w-[200px] mx-auto bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                    <polygon points="20,130 130,130 20,20" fill="#bfdbfe" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+                                    <text x="75" y="145" font-family="Arial" font-size="14" fill="#1e293b" text-anchor="middle">a = 3 cm</text>
+                                    <text x="5" y="75" font-family="Arial" font-size="14" fill="#1e293b" text-anchor="middle" transform="rotate(-90 10 75)">b = 4 cm</text>
+                                    <text x="85" y="70" font-family="Arial" font-size="14" font-weight="bold" fill="#ef4444" text-anchor="middle" transform="rotate(45 85 70)">c = ?</text>
+                                    <polyline points="20,115 35,115 35,130" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="md:w-2/3 space-y-3 text-slate-700">
+                                <p>Sebuah segitiga siku-siku memiliki alas <strong>3 cm</strong> dan tinggi <strong>4 cm</strong>. Berapa panjang sisi miringnya?</p>
+                                <div class="bg-slate-50 p-4 rounded-lg font-mono text-sm border border-slate-200">
+                                    <p>c² = a² + b²</p>
+                                    <p>c² = 3² + 4²</p>
+                                    <p>c² = 9 + 16</p>
+                                    <p>c² = 25</p>
+                                    <p class="font-bold text-blue-700 mt-2">c = √25 = 5 cm</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-right">
+                        <button onclick="navigate('latihan')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition shadow-md flex items-center gap-2 ml-auto">
+                            Lanjut ke Latihan
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="latihan" class="page-transition">
+                <!-- Navigasi Sub-Latihan -->
+                <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-xl shadow-sm border border-slate-100 justify-center">
+                    <button class="ex-tab active bg-blue-100 text-blue-700 px-4 py-2 rounded-lg font-medium text-sm transition" data-ex="ex1">Benar-Salah</button>
+                    <button class="ex-tab text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg font-medium text-sm transition" data-ex="ex2">Mencocokkan</button>
+                    <button class="ex-tab text-slate-600 hover:bg-slate-100 px-4 py-2 rounded-lg font-medium text-sm transition" data-ex="ex3">Penempatan</button>
+                </div>
+
+                <!-- Kontainer Latihan -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative min-h-[400px]">
+                    
+                    <!-- Progress Bar -->
+                    <div class="h-1 bg-slate-100 w-full absolute top-0 left-0">
+                        <div id="ex-progress" class="h-full bg-blue-500 w-1/3 transition-all duration-300"></div>
+                    </div>
+
+                    <div class="p-6 md:p-8">
+                        
+                        <!-- Latihan 1: Benar Salah -->
+                        <div id="ex1" class="ex-content block space-y-6">
+                            <h3 class="text-xl font-bold text-slate-800 text-center mb-6">Uji Pemahaman: Benar atau Salah?</h3>
+                            
+                            <div id="tf-container" class="max-w-lg mx-auto">
+                                <!-- Pertanyaan di-inject via JS -->
+                            </div>
+                            
+                            <div id="tf-feedback" class="hidden p-4 rounded-xl text-center font-medium transition-all mt-4"></div>
+                        </div>
+
+                        <!-- Latihan 2: Mencocokkan -->
+                        <div id="ex2" class="ex-content hidden">
+                            <h3 class="text-xl font-bold text-slate-800 text-center mb-6">Cocokkan Pasangan yang Tepat</h3>
+                            <p class="text-center text-sm text-slate-500 mb-6">Pilih kotak di sisi kiri, lalu pilih pasangannya di sisi kanan.</p>
+                            
+                            <div class="flex flex-col md:flex-row gap-8 justify-center items-center">
+                                <!-- Kolom Kiri -->
+                                <div id="match-left" class="flex flex-col gap-3 w-full md:w-1/2 max-w-xs"></div>
+                                
+                                <!-- Icon Sambungan (Visual only for desktop) -->
+                                <div class="hidden md:flex text-slate-300">
+                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                                </div>
+
+                                <!-- Kolom Kanan -->
+                                <div id="match-right" class="flex flex-col gap-3 w-full md:w-1/2 max-w-xs"></div>
+                            </div>
+                        </div>
+
+                        <!-- Latihan 3: Penempatan (Alternatif Drag & Drop ramah sentuhan) -->
+                        <div id="ex3" class="ex-content hidden">
+                            <h3 class="text-xl font-bold text-slate-800 text-center mb-2">Penempatan Elemen Segitiga</h3>
+                            <p class="text-center text-sm text-slate-500 mb-6">Pilih label di bawah, lalu klik/sentuh kotak kosong pada gambar untuk meletakkannya.</p>
+
+                            <div class="relative max-w-md mx-auto mb-8 bg-slate-50 rounded-2xl p-6 border border-slate-200">
+                                <svg viewBox="0 0 300 250" class="w-full h-auto">
+                                    <!-- Segitiga -->
+                                    <polygon points="60,200 240,200 60,40" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="3" stroke-linejoin="round"/>
+                                    <polyline points="60,180 80,180 80,200" fill="none" stroke="#ef4444" stroke-width="2"/>
+                                    
+                                    <!-- Drop Zones (Foreign Object for easier styling or use SVG rects + text) -->
+                                    <!-- Using simple SVG rects for compatibility -->
+                                    
+                                    <!-- Sisi Tegak Drop Zone -->
+                                    <rect x="0" y="100" width="100" height="30" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4" class="drop-zone cursor-pointer hover:stroke-blue-500" data-target="tegak" />
+                                    <text x="50" y="120" font-family="Arial" font-size="12" fill="#94a3b8" text-anchor="middle" class="pointer-events-none drop-text">[ Sisi Tegak ]</text>
+
+                                    <!-- Sisi Alas Drop Zone -->
+                                    <rect x="100" y="210" width="100" height="30" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4" class="drop-zone cursor-pointer hover:stroke-blue-500" data-target="alas" />
+                                    <text x="150" y="230" font-family="Arial" font-size="12" fill="#94a3b8" text-anchor="middle" class="pointer-events-none drop-text">[ Sisi Alas ]</text>
+
+                                    <!-- Sisi Miring Drop Zone -->
+                                    <!-- Rotate the group for hypotenuse -->
+                                    <g transform="translate(180, 100) rotate(41.6)">
+                                        <rect x="-50" y="-15" width="120" height="30" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4" class="drop-zone cursor-pointer hover:stroke-blue-500" data-target="miring" />
+                                        <text x="10" y="5" font-family="Arial" font-size="12" fill="#94a3b8" text-anchor="middle" class="pointer-events-none drop-text">[ Sisi Miring ]</text>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Label Draggable (Selectable) -->
+                            <div class="flex flex-wrap justify-center gap-3" id="drag-labels">
+                                <button class="drag-item bg-blue-600 text-white px-4 py-2 rounded-full shadow-md font-medium text-sm transition transform hover:scale-105 active:scale-95" data-val="miring">Hipotenusa</button>
+                                <button class="drag-item bg-blue-600 text-white px-4 py-2 rounded-full shadow-md font-medium text-sm transition transform hover:scale-105 active:scale-95" data-val="alas">Sisi Alas</button>
+                                <button class="drag-item bg-blue-600 text-white px-4 py-2 rounded-full shadow-md font-medium text-sm transition transform hover:scale-105 active:scale-95" data-val="tegak">Sisi Tegak</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="refleksi" class="page-transition">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <h2 class="text-2xl font-bold text-blue-900 mb-2">Jurnal Refleksi</h2>
+                    <p class="text-slate-600 mb-6 text-sm">Tuliskan pemahamanmu setelah mempelajari materi ini. Jawabanmu akan disimpan secara otomatis di perangkat ini.</p>
+
+                    <form id="refleksi-form" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">1. Apa hal terpenting yang kamu pelajari tentang Teorema Pythagoras hari ini?</label>
+                            <textarea id="ref-1" rows="3" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none resize-none" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">2. Jika kamu mengetahui panjang kedua sisi alas dan tinggi sebuah segitiga siku-siku, bagaimana cara kamu mencari panjang sisi miringnya?</label>
+                            <textarea id="ref-2" rows="3" class="w-full p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none resize-none" placeholder="Tulis jawabanmu di sini..."></textarea>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                            <span id="save-status" class="text-sm text-green-600 font-medium hidden flex-items-center gap-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Tersimpan!
+                            </span>
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition shadow-md ml-auto">
+                                Simpan Jurnal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section id="pengembang" class="page-transition">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center max-w-md mx-auto mt-8">
+                    <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                        AM
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-1">Arrizal Muhaemin Yunus</h2>
+                    <p class="text-blue-600 font-medium text-sm mb-4">Pengembang Media Pembelajaran</p>
+                    <div class="w-16 h-1 bg-blue-100 mx-auto mb-4 rounded"></div>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-6">
+                        Aplikasi ini dikembangkan untuk memfasilitasi pembelajaran Teorema Pythagoras bagi siswa SMP kelas VIII. Didesain agar interaktif, mandiri, dan mudah diakses melalui berbagai perangkat.
+                    </p>
+                    <div class="flex justify-center gap-4">
+                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-full transition" title="Kontak via Email">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </button>
+                        <button class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-full transition" title="Profil Github">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer Sederhana -->
+        <footer class="bg-slate-100 text-center py-4 text-xs text-slate-400 mt-auto">
+            &copy; 2026 Aplikasi Pembelajaran Pythagoras - Dibuat dengan HTML, CSS, JS
+        </footer>
+    </div>
+
+    <script>
+        // Data Global
+        let userData = { nama: '', kelas: '', sekolah: '' };
+        let isAudioOn = false;
+        let audioCtx;
+        let activeEx = 'ex1';
+
+        // Helper: DOM Elements
+        const $ = id => document.getElementById(id);
+        const $$ = selector => document.querySelectorAll(selector);
+
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if (!isAudioOn || !audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                // Envelope (Fade in, fade out untuk mencegah click pop)
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) { console.warn("Audio error", e); }
+        }
+
+        const sfx = {
+            click: () => playTone(600, 'sine', 0.1, 0.05),
+            correct: () => { playTone(500, 'square', 0.1, 0.05); setTimeout(()=>playTone(800, 'square', 0.2, 0.05), 100); },
+            wrong: () => { playTone(300, 'sawtooth', 0.2, 0.05); setTimeout(()=>playTone(250, 'sawtooth', 0.3, 0.05), 150); },
+            drop: () => playTone(400, 'sine', 0.1, 0.05)
+        };
+
+        // BGM Sederhana (Ambient Drone)
+        let bgmOscillators = [];
+        function toggleBGM(turnOn) {
+            if (turnOn && isAudioOn && audioCtx) {
+                if(bgmOscillators.length > 0) return; // Already playing
+                const freqs = [150, 200, 225]; // Minor/Ambient chord
+                freqs.forEach(f => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = f;
+                    gain.gain.value = 0.02; // Sangat pelan
+                    
+                    // LFO for gentle swelling
+                    const lfo = audioCtx.createOscillator();
+                    lfo.frequency.value = 0.1 + Math.random()*0.1;
+                    const lfoGain = audioCtx.createGain();
+                    lfoGain.gain.value = 0.01;
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(gain.gain);
+                    lfo.start();
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    bgmOscillators.push({osc, gain, lfo});
+                });
+            } else {
+                bgmOscillators.forEach(node => {
+                    node.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+                    setTimeout(() => { node.osc.stop(); node.lfo.stop(); }, 1000);
+                });
+                bgmOscillators = [];
+            }
+        }
+
+        function showToast(msg, type='info') {
+            const container = $('toast-container');
+            const toast = document.createElement('div');
+            const color = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            toast.className = `${color} text-white px-4 py-2 rounded-full shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-[-20px] opacity-0`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-20px]', 'opacity-0');
+            });
+
+            // Animate out
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function navigate(pageId) {
+            sfx.click();
+            $$('.page-transition').forEach(p => p.classList.remove('active'));
+            $(pageId).classList.add('active');
+            
+            // Update Nav state
+            $$('.nav-btn').forEach(btn => {
+                if(btn.dataset.target === pageId) {
+                    btn.classList.add('border-blue-400', 'text-white');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.remove('border-blue-400', 'text-white');
+                    btn.classList.add('border-transparent');
+                }
+            });
+
+            // Specific page setups
+            if(pageId === 'latihan') setupExerciseView(activeEx);
+            if(pageId === 'refleksi') loadRefleksi();
+        }
+
+        $('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            userData.nama = $('input-nama').value;
+            userData.kelas = $('input-kelas').value;
+            userData.sekolah = $('input-sekolah').value;
+            
+            if(!userData.nama || !userData.kelas) return;
+
+            // Transisi UI
+            $('login-page').style.opacity = '0';
+            setTimeout(() => {
+                $('login-page').style.display = 'none';
+                $('main-app').classList.remove('hidden');
+                $('main-app').classList.add('flex');
+                $('display-user').textContent = `${userData.nama} - ${userData.kelas}`;
+                
+                initAudio(); // Init audio context on first user interaction
+                navigate('beranda');
+                showToast(`Selamat datang, ${userData.nama}!`, 'success');
+            }, 300);
+        });
+
+        // Kontrol Audio
+        $('btn-audio').addEventListener('click', () => {
+            if(!audioCtx) initAudio();
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            isAudioOn = !isAudioOn;
+            $('icon-audio-off').classList.toggle('hidden', isAudioOn);
+            $('icon-audio-on').classList.toggle('hidden', !isAudioOn);
+            
+            toggleBGM(isAudioOn);
+            if(isAudioOn) sfx.click();
+        });
+
+        // Kontrol Layar Penuh
+        $('btn-fullscreen').addEventListener('click', () => {
+            sfx.click();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    showToast("Gagal masuk layar penuh", "error");
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Event listener Navigasi
+        $$('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => navigate(e.target.dataset.target));
+        });
+
+        $$('.interactive-word').forEach(el => {
+            el.addEventListener('click', (e) => {
+                sfx.click();
+                const tooltip = $('materi-tooltip');
+                tooltip.innerHTML = `<strong>${e.target.textContent}:</strong> ${e.target.dataset.info}`;
+                tooltip.classList.remove('hidden');
+                tooltip.classList.add('animate-pulse-soft');
+                setTimeout(()=> tooltip.classList.remove('animate-pulse-soft'), 500);
+            });
+        });
+
+        const tfData = [
+            { q: "Sisi miring (hipotenusa) selalu merupakan sisi terpanjang pada segitiga siku-siku.", a: true, exp: "Benar. Sisi miring selalu berada di depan sudut terbesar (90 derajat), sehingga merupakan sisi terpanjang." },
+            { q: "Rumus a² + b² = c² berlaku untuk semua jenis segitiga.", a: false, exp: "Salah. Teorema Pythagoras HANYA berlaku untuk segitiga siku-siku." },
+            { q: "Jika panjang sisi alas 6 cm dan tinggi 8 cm, maka sisi miringnya 10 cm.", a: true, exp: "Benar. 6² + 8² = 36 + 64 = 100. Akar dari 100 adalah 10. Ini adalah Tripel Pythagoras (6,8,10)." }
+        ];
+        let currentTf = 0;
+
+        function renderTF() {
+            const container = $('tf-container');
+            const data = tfData[currentTf];
+            if(!data) {
+                container.innerHTML = `<div class="text-center p-6 bg-green-50 text-green-700 rounded-xl font-bold">Latihan Benar/Salah Selesai! 🎉</div>`;
+                $('tf-feedback').classList.add('hidden');
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 text-center text-lg text-slate-800 mb-6">
+                    <span class="text-sm font-bold text-blue-500 block mb-2">Pertanyaan ${currentTf + 1}/${tfData.length}</span>
+                    "${data.q}"
+                </div>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="checkTF(true)" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl shadow transition active:scale-95">BENAR</button>
+                    <button onclick="checkTF(false)" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow transition active:scale-95">SALAH</button>
+                </div>
+            `;
+            $('tf-feedback').classList.add('hidden');
+        }
+
+        window.checkTF = function(answer) {
+            const data = tfData[currentTf];
+            const fb = $('tf-feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+            
+            if(answer === data.a) {
+                sfx.correct();
+                fb.classList.add('bg-green-100', 'text-green-800');
+                fb.innerHTML = `✅ <strong>Jawabanmu Tepat!</strong><br><span class="text-sm block mt-1">${data.exp}</span>
+                                <button onclick="nextTF()" class="mt-3 bg-green-600 text-white px-4 py-1 rounded text-sm hover:bg-green-700 transition">Lanjut</button>`;
+            } else {
+                sfx.wrong();
+                fb.classList.add('bg-red-100', 'text-red-800', 'animate-shake');
+                setTimeout(()=>fb.classList.remove('animate-shake'), 400);
+                fb.innerHTML = `❌ <strong>Kurang Tepat.</strong><br><span class="text-sm block mt-1">${data.exp}</span>
+                                <button onclick="nextTF()" class="mt-3 bg-red-600 text-white px-4 py-1 rounded text-sm hover:bg-red-700 transition">Lanjut</button>`;
+            }
+        }
+        window.nextTF = function() {
+            sfx.click();
+            currentTf++;
+            renderTF();
+        }
+
+        const matchPairs = [
+            { id: 'p1', l: "Sisi Terpanjang", r: "Hipotenusa" },
+            { id: 'p2', l: "Rumus mencari Sisi Miring (c)", r: "c² = a² + b²" },
+            { id: 'p3', l: "Rumus mencari Sisi Alas (a)", r: "a² = c² - b²" }
+        ];
+        let selectedL = null, selectedR = null;
+        let matchedCount = 0;
+
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function renderMatch() {
+            const LBox = $('match-left'); const RBox = $('match-right');
+            LBox.innerHTML = ''; RBox.innerHTML = '';
+            matchedCount = 0; selectedL = null; selectedR = null;
+
+            let lefts = shuffle([...matchPairs].map(p => ({id: p.id, text: p.l})));
+            let rights = shuffle([...matchPairs].map(p => ({id: p.id, text: p.r})));
+
+            lefts.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'match-btn-l w-full bg-white border-2 border-slate-200 text-slate-700 p-3 rounded-xl text-left font-medium transition hover:border-blue-400 focus:outline-none shadow-sm text-sm';
+                btn.textContent = item.text;
+                btn.dataset.id = item.id;
+                btn.onclick = () => handleMatchClick(btn, 'L');
+                LBox.appendChild(btn);
+            });
+
+            rights.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'match-btn-r w-full bg-white border-2 border-slate-200 text-slate-700 p-3 rounded-xl text-left font-medium transition hover:border-blue-400 focus:outline-none shadow-sm text-sm';
+                btn.textContent = item.text;
+                btn.dataset.id = item.id;
+                btn.onclick = () => handleMatchClick(btn, 'R');
+                RBox.appendChild(btn);
+            });
+        }
+
+        function handleMatchClick(btn, side) {
+            if(btn.disabled) return;
+            sfx.click();
+
+            // Handle Selection Visuals
+            const siblings = side === 'L' ? $$('.match-btn-l') : $$('.match-btn-r');
+            siblings.forEach(b => { if(!b.disabled) b.classList.remove('border-blue-500', 'bg-blue-50') });
+            btn.classList.add('border-blue-500', 'bg-blue-50');
+
+            if(side === 'L') selectedL = btn;
+            else selectedR = btn;
+
+            // Check Match
+            if(selectedL && selectedR) {
+                if(selectedL.dataset.id === selectedR.dataset.id) {
+                    // Match Correct
+                    sfx.correct();
+                    selectedL.classList.replace('border-blue-500', 'border-green-500');
+                    selectedL.classList.replace('bg-blue-50', 'bg-green-50');
+                    selectedL.classList.add('text-green-700');
+                    selectedL.disabled = true;
+
+                    selectedR.classList.replace('border-blue-500', 'border-green-500');
+                    selectedR.classList.replace('bg-blue-50', 'bg-green-50');
+                    selectedR.classList.add('text-green-700');
+                    selectedR.disabled = true;
+                    
+                    matchedCount++;
+                    selectedL = null; selectedR = null;
+
+                    if(matchedCount === matchPairs.length) {
+                        setTimeout(() => showToast("Hebat! Semua berhasil dicocokkan.", "success"), 500);
+                    }
+                } else {
+                    // Match Wrong
+                    sfx.wrong();
+                    selectedL.classList.add('animate-shake', 'border-red-500', 'bg-red-50');
+                    selectedR.classList.add('animate-shake', 'border-red-500', 'bg-red-50');
+                    
+                    const resetBtn = (b) => {
+                        setTimeout(() => {
+                            b.classList.remove('animate-shake', 'border-red-500', 'bg-red-50', 'border-blue-500');
+                            b.classList.add('bg-white', 'border-slate-200');
+                        }, 500);
+                    };
+                    resetBtn(selectedL); resetBtn(selectedR);
+                    selectedL = null; selectedR = null;
+                }
+            }
+        }
+
+        let activeDragItem = null;
+        let placedCount = 0;
+
+        function setupPenempatan() {
+            placedCount = 0;
+            activeDragItem = null;
+            // Reset labels
+            const dragContainer = $('drag-labels');
+            $$('.drag-item').forEach(btn => {
+                btn.classList.remove('hidden', 'ring-4', 'ring-blue-300', 'scale-110');
+                btn.classList.add('bg-blue-600');
+            });
+            // Reset drop zones
+            $$('.drop-zone').forEach(rect => {
+                rect.setAttribute('fill', '#ffffff');
+                rect.setAttribute('stroke', '#94a3b8');
+                rect.classList.remove('pointer-events-none');
+            });
+            $$('.drop-text').forEach(text => {
+                text.textContent = `[ Sisi ${text.previousElementSibling.dataset.target.charAt(0).toUpperCase() + text.previousElementSibling.dataset.target.slice(1)} ]`;
+                text.setAttribute('fill', '#94a3b8');
+            });
+
+            // Event Listeners for Selectable Items (Draggables)
+            $$('.drag-item').forEach(btn => {
+                btn.onclick = (e) => {
+                    sfx.click();
+                    $$('.drag-item').forEach(b => b.classList.remove('ring-4', 'ring-blue-300', 'scale-110'));
+                    e.target.classList.add('ring-4', 'ring-blue-300', 'scale-110');
+                    activeDragItem = { val: e.target.dataset.val, text: e.target.textContent, el: e.target };
+                };
+            });
+
+            // Event Listeners for Drop Zones (Rectangles)
+            $$('.drop-zone').forEach(rect => {
+                rect.onclick = (e) => {
+                    if(!activeDragItem) {
+                        showToast("Pilih label biru di bawah terlebih dahulu!", "info");
+                        return;
+                    }
+
+                    const targetVal = e.target.dataset.target;
+                    
+                    if(activeDragItem.val === targetVal) {
+                        // Correct placement
+                        sfx.drop();
+                        sfx.correct();
+                        
+                        // Update Visuals on SVG
+                        e.target.setAttribute('fill', '#dcfce7'); // green-100
+                        e.target.setAttribute('stroke', '#22c55e'); // green-500
+                        e.target.classList.add('pointer-events-none'); // disable clicks
+                        
+                        // Update text next to rect
+                        const textEl = e.target.nextElementSibling;
+                        textEl.textContent = activeDragItem.text;
+                        textEl.setAttribute('fill', '#166534'); // green-800
+                        textEl.setAttribute('font-weight', 'bold');
+
+                        // Hide original button
+                        activeDragItem.el.classList.add('hidden');
+                        activeDragItem = null;
+                        placedCount++;
+
+                        if(placedCount === 3) {
+                            setTimeout(() => showToast("Luar biasa! Penempatan sempurna.", "success"), 500);
+                        }
+                    } else {
+                        // Wrong placement
+                        sfx.wrong();
+                        e.target.setAttribute('fill', '#fee2e2'); // red-100
+                        e.target.setAttribute('stroke', '#ef4444'); // red-500
+                        setTimeout(() => {
+                            e.target.setAttribute('fill', '#ffffff');
+                            e.target.setAttribute('stroke', '#94a3b8');
+                        }, 500);
+                    }
+                };
+            });
+        }
+
+
+        function setupExerciseView(exId) {
+            // Update Tabs
+            $$('.ex-tab').forEach(t => {
+                if(t.dataset.ex === exId) {
+                    t.classList.add('active', 'bg-blue-100', 'text-blue-700');
+                    t.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                } else {
+                    t.classList.remove('active', 'bg-blue-100', 'text-blue-700');
+                    t.classList.add('text-slate-600', 'hover:bg-slate-100');
+                }
+            });
+
+            // Show Content
+            $$('.ex-content').forEach(c => c.classList.add('hidden'));
+            $(exId).classList.remove('hidden');
+
+            // Setup Specific Ex
+            if(exId === 'ex1') renderTF();
+            if(exId === 'ex2') renderMatch();
+            if(exId === 'ex3') setupPenempatan();
+
+            // Update Progress Bar
+            const progMap = {'ex1':'33%', 'ex2':'66%', 'ex3':'100%'};
+            $('ex-progress').style.width = progMap[exId];
+            activeEx = exId;
+        }
+
+        $$('.ex-tab').forEach(t => {
+            t.addEventListener('click', (e) => {
+                sfx.click();
+                setupExerciseView(e.target.dataset.ex);
+            });
+        });
+
+        function loadRefleksi() {
+            const savedData = localStorage.getItem('pythagoras_refleksi_' + userData.nama);
+            if(savedData) {
+                const parsed = JSON.parse(savedData);
+                $('ref-1').value = parsed.ref1 || '';
+                $('ref-2').value = parsed.ref2 || '';
+            }
+        }
+
+        $('refleksi-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            sfx.click();
+            const dataToSave = {
+                nama: userData.nama,
+                ref1: $('ref-1').value,
+                ref2: $('ref-2').value,
+                date: new Date().toISOString()
+            };
+            
+            try {
+                localStorage.setItem('pythagoras_refleksi_' + userData.nama, JSON.stringify(dataToSave));
+                
+                // Show saved status
+                const status = $('save-status');
+                status.classList.remove('hidden');
+                status.classList.add('flex');
+                setTimeout(() => {
+                    status.classList.remove('flex');
+                    status.classList.add('hidden');
+                }, 3000);
+                
+                showToast("Jurnal refleksi berhasil disimpan!", "success");
+            } catch(err) {
+                showToast("Gagal menyimpan. Memori lokal mungkin penuh.", "error");
+            }
+        });
+
+        // Inisialisasi awal UI
+        renderTF(); // Render TF data beforehand just in case
+    </script>
+</body>
+</html>
